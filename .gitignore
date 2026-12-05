@@ -1,0 +1,12 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+# Quarto build artifacts
+*_files/
+*_cache/
+*.log
+*.aux
+*.out
+*.toc
