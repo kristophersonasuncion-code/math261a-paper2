@@ -4,7 +4,7 @@ Kristopher Asuncion
 
 ## Project Overview
 
-This project applies...
+This project investigates the relationship between school suspension rates and UC/CSU A–G college-preparatory completion rates across California’s traditional public high schools during the 2025–2026 academic year ($N = 1,268$). Using school-level records merged from four California Department of Education (CDE) datasets, we estimate nested Ordinary Least Squares (OLS) multiple linear regression models controlling for English Learner (EL) proportion and total student enrollment. Holding EL proportion and enrollment constant, a 1 percentage-point increase in suspension rate is associated with a 1.75 percentage-point decrease in A–G completion ($p < 0.001$), and a nested ANOVA partial $F$-test confirms that adding suspension rate significantly improves model fit ($F(1, 1264) = 76.11$, $p < 0.001$).
 
 ## Data
 
@@ -19,9 +19,9 @@ The files are public-use aggregate school records released by the California Dep
 
 ## External Resources and Generative AI/LLM Disclosure
 
-The final report was written by Kristopher Asuncion, but the following resources where used:
+Generative AI tools (Google Gemini) were used during this project for: 
+*assistance in coding the Quarto markdown template, editing grammar, organizing workflow, and citation formatting
+*support in coding and debugging R scripts for data cleanup and merging, nested ANOVA comparisons, and regression diagnostic plots. 
 
-*R Packages & Documentation
-*Generative AI/ LLM Usage:  An LLM (Gemini) trouble shoot
 
 ## Acknowledgements
