@@ -6,6 +6,7 @@
 
 library(tidyverse)
 
+# Combine County (2), District (5), and School (7) codes into a 14-digit ID
 make_cds <- function(county, district, school) {
   paste0(
     str_pad(str_trim(county), width = 2, pad = "0"),
@@ -14,6 +15,7 @@ make_cds <- function(county, district, school) {
   )
 }
 
+# Replace CDE's privacy asterisk ("*") with NA and convert to numbers
 clean_num <- function(x) {
   as.numeric(na_if(str_trim(x), "*"))
 }
@@ -77,8 +79,8 @@ analysis_df <- acgr_clean %>%
     Total_Enr > 0,
     EL_Pct <= 100
   ) %>%
-  mutate(Log_Enroll = log(Total_Enr)) %>%
-  select(CDSCode, SchoolName, AG_Rate, Susp_Rate, EL_Pct, Total_Enr, Log_Enroll)
+  select(CDSCode, SchoolName, AG_Rate, Susp_Rate, EL_Pct, Total_Enr)
 
 # 4. Save cleaned dataset
 saveRDS(analysis_df, "data/cleaned/ca_hs_ag_2526.rds")
+cat("Saved clean dataset with N =", nrow(analysis_df), "schools and", ncol(analysis_df), "columns.\n")

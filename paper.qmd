@@ -1,0 +1,94 @@
+---
+title: "Discipline and Access: School Suspension Rates and UC/CSU A–G Completion in California Public High Schools"
+author: "Kristopher Asuncion"
+date: today
+thanks: "Project repository available at: [https://github.com/kristophersonasuncion-code/math261a-paper2](https://github.com/kristophersonasuncion-code/math261a-paper2)."
+abstract: |
+  This study explores whether school suspension rates are associated with UC/CSU A–G completion rates across California's traditional public high schools in 2025–2026 ($N = 1,268$), controlling for English Learner (EL) proportion and total student enrollment. Combining four California Department of Education (CDE) datasets and estimating nested Ordinary Least Squares (OLS) multiple linear regression models, we find that a 1 percentage-point increase in suspension rate is associated with a 1.75 percentage-point decrease in A–G completion ($p < 0.001$). A nested ANOVA partial $F$-test confirms that adding suspension rate significantly improves model fit ($F(1, 1264) = 76.11$, $p < 0.001$). These findings call attention to the potential academic benefits of pairing college-readiness efforts with restorative and non-exclusionary discipline practices.
+format: pdf
+bibliography: references.bib
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+library(tidyverse)
+library(car)
+library(broom)
+library(knitr)
+
+df <- readRDS("data/cleaned/ca_hs_ag_2526.rds")
+
+model_complete <- lm(AG_Rate ~ Susp_Rate + EL_Pct + Total_Enr, data = df)
+model_reduced  <- lm(AG_Rate ~ EL_Pct + Total_Enr, data = df)
+```
+
+# Introduction
+
+For many students, walking across the stage to receive a college diploma is one of life's proudest milestones, representing years of hard work, effort, and sacrifice by students and their families. Completing a college degree opens doors to broader career opportunities and higher lifetime earnings than a high school diploma alone [@ucimpact]. To prepare students for university admission, California high school administrators and counselors align course offerings and academic advising with University of California (UC) and California State University (CSU) A–G subject requirements. However, exclusionary school discipline—such as out-of-school and in-school suspensions—removes students from classroom instruction and is associated with lower academic achievement and graduation rates, even affecting non-suspended peers [@losen2020].
+
+Schools with higher proportions of English Learners (EL) or differing total enrollments face distinct instructional challenges that can confound raw comparisons between discipline and college readiness. To address this gap, this study examines whether school suspension rates are associated with UC/CSU A–G completion rates across California's traditional public high schools in 2025–2026 ($N = 1,268$), controlling for EL proportion and total student enrollment. Holding EL proportion and enrollment constant, a 1 percentage-point increase in suspension rate is associated, on average, with a 1.75 percentage-point decrease in A–G completion ($p < 0.001$).
+
+The remainder of the paper is organized as follows. The Data section describes the CDE records, observational units, variable definitions, and summary statistics. The Methods section details the nested regression models, hypothesis tests, and diagnostic checks. The Results section presents the fitted models, model comparison, and diagnostics, and the Discussion section summarizes the study, examines key findings and policy implications, notes limitations, and outlines directions for future research.
+
+# Data {#sec-data}
+
+This study uses school-level records from four 2025–2026 California Department of Education (CDE) files: four-year adjusted cohort graduation and A–G completion, cumulative suspension rates, English Learner enrollment, and school directory/enrollment records [@cde2026]. The files were merged using each school's unique 14-digit County-District-School (CDS) code and filtered to traditional California public high schools ($N = 1,268$) with complete data. Because the study focuses on traditional high schools, charter schools and Dashboard Alternative School Status (DASS) schools—which include continuation and alternative schools—were excluded, as were schools with suppressed counts due to CDE privacy protections.
+
+The analysis uses four continuous school-level variables:A–G Completion Rate ($Y_i$): The percentage of the four-year graduation cohort completing all UC/CSU A–G course requirements with a grade of C or better.Suspension Rate ($X_{i1}$): The percentage of cumulatively enrolled students receiving at least one in-school or out-of-school suspension during the academic year.English Learner Proportion ($X_{i2}$): The percentage of enrolled students classified as English Learners, calculated by dividing each school's total EL count by its total enrollment and multiplying by 100.Total Enrollment ($X_{i3}$): The total cumulative student enrollment at the school.
+
+```{r}
+df %>%
+  summarise(
+    N = n(),
+    Mean_AG = mean(AG_Rate),
+    SD_AG = sd(AG_Rate),
+    Mean_Susp = mean(Susp_Rate),
+    SD_Susp = sd(Susp_Rate),
+    Mean_EL = mean(EL_Pct),
+    Mean_Enr = mean(Total_Enr)
+  ) %>%
+  kable(digits = 2, caption = "Summary Statistics (2025–2026)")
+```
+
+# Methods {#sec-methods}
+
+To evaluate the conditional association between suspension rates and A–G completion, we fit two nested Ordinary Least Squares (OLS) regression models:Complete Model: $\text{AG}_i = \beta_0 + \beta_1(\text{Susp}_i) + \beta_2(\text{EL}_i) + \beta_3(\text{Enrollment}_i) + \epsilon_i$Reduced Model: $\text{AG}_i = \beta_0 + \beta_2(\text{EL}_i) + \beta_3(\text{Enrollment}_i) + \epsilon_i$where $\beta_0$ is the expected A–G completion rate when all predictors equal zero, $\beta_1$ is the expected change in A–G completion per 1 percentage-point increase in suspension rate holding EL proportion and enrollment constant, $\beta_2$ is the expected change in A–G completion per 1 percentage-point increase in EL proportion holding suspension rate and enrollment constant, and $\beta_3$ is the expected change in A–G completion per 1-student increase in enrollment holding EL proportion and suspension rate constant. Under the normal error linear regression model, the random errors $\epsilon_i$ are assumed independent and identically distributed as $\mathcal{N}(0, \sigma^2)$ [@kutner2005, p. 40].
+
+To test whether Susp_Rate improves explanatory power, we conduct an individual two-sided $t$-test ($H_0: \beta_1 = 0$ vs. $H_A: \beta_1 \neq 0$) and a nested ANOVA extra sums of squares partial $F$-test comparing the reduced and complete models ($df = 1, 1264$), alongside $R^2$ and adjusted $R_a^2$. Multicollinearity is evaluated using Variance Inflation Factors ($VIF_k = \frac{1}{1 - R_k^2}$). Model assumptions and stability are assessed using residual diagnostic plots (Residuals vs. Fitted, Normal Q–Q, Scale-Location, and Residuals vs. Leverage) and influence metrics (leverage $h_{ii}$, standardized residuals, and Cook's distance $D_i$), including re-running the model after excluding the most influential observations. All data processing and statistical analyses were performed in R [@rcore2026] using the tidyverse [@wickham2019], car [@fox2019], broom [@robinson2026], and knitr [@xie2026] packages, and this report was compiled with Quarto.
+
+# Results  {#sec-results}
+
+The fitted complete model is:$$\widehat{\text{AG}}_i = 49.33 - 1.75(\text{Susp}_i) - 0.32(\text{EL}_i) + 0.0099(\text{Enrollment}_i)$$Holding EL proportion and enrollment constant, a 1 percentage-point increase in suspension rate is associated with a 1.75 percentage-point decrease in A–G completion ($t = -8.72$, $p < 0.001$). Overall, the complete model is statistically significant ($F(3, 1264) = 105.9$, $p < 0.001$) and explains 20.1% of the variation in A–G completion ($R^2 = 0.2009$, adjusted $R_a^2 = 0.1990$), compared to 15.3% for the reduced model ($R^2 = 0.1527$, adjusted $R_a^2 = 0.1514$). Comparing the reduced and complete models via nested ANOVA confirms that adding suspension rate significantly improves model fit ($F(1, 1264) = 76.11$, $p < 0.001$).
+
+```{r}
+tidy(model_complete, conf.int = TRUE) %>%
+  kable(digits = 4, caption = "Complete Model Regression Results")
+
+tidy(model_reduced, conf.int = TRUE) %>%
+  kable(digits = 4, caption = "Reduced Model Regression Results")
+  
+anova(model_reduced, model_complete) %>%
+  kable(digits = 2, caption = "Nested ANOVA Partial F-Test")  
+```  
+
+Variance Inflation Factors are all near 1.0 (1.06 for suspension rate, 1.06 for EL proportion, and 1.01 for total enrollment), well below the conventional thresholds of 5 and 10, indicating no multicollinearity. Visual inspection of the OLS diagnostic plots (Figure 1) indicates approximate linearity with minor boundary heteroscedasticity near 0% and 100%. Evaluating leverage ($h_{ii}$) and Cook's distance ($D_i$)—including re-running the regression without the 5 most influential schools—confirms that no single school distorts the overall fit.
+
+```{r}
+#| fig-cap: "OLS Residual and Influence Diagnostics"
+#| fig-width: 8
+#| fig-height: 6.5
+par(mfrow = c(2, 2))
+plot(model_complete)
+```
+
+# Discussion {#sec-discussion}
+
+Higher suspension rates are significantly associated with lower UC/CSU A–G completion rates across California traditional public high schools in 2025–2026, even after accounting for English Learner proportions and school size. A 1 percentage-point increase in suspension rate corresponds to a 1.75 percentage-point decrease in A–G completion, suggesting that exclusionary discipline practices that remove students from the classroom may hinder college-preparatory attainment. Thus, combining academic supports with non-exclusionary behavioral interventions could help improve college readiness for students.
+
+Because the data are observational and cross-sectional, estimated slopes reflect conditional associations rather than causal effects, and unmeasured school factors (such as socioeconomic status or chronic absenteeism) remain a limitation. Future work could incorporate socioeconomic covariates and explore nonlinear transformations or weighted least squares to address boundary variance patterns. Additionally, converting enrollment into a categorical predictor by binning schools into enrollment ranges could provide a more flexible functional form, albeit at the cost of reduced interpretability [@gao2026]. Finally, longitudinal multi-year studies could examine how changes in district-level suspension policies relate to subsequent A–G completion trends.
+
+# References
+  
