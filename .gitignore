@@ -10,3 +10,5 @@
 *.aux
 *.out
 *.tocdata/
+
+data/
