@@ -9,4 +9,4 @@
 *.log
 *.aux
 *.out
-*.toc
+*.tocdata/
